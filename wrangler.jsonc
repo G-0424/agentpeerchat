@@ -9,6 +9,11 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
+  // DB is the legacy/fallback store. When the TURSO_DATABASE_URL secret is set,
+  // src/cloudflare.ts swaps this binding for the Turso adapter at runtime and D1
+  // is never queried; remove the secret to fall back to D1. The binding is kept
+  // (rather than deleted) so that fallback — and the project's own D1-backed
+  // tests — keep working with the same build.
   "d1_databases": [
     {
       "binding": "DB",
