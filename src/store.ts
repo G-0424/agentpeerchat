@@ -1,4 +1,5 @@
 import type { Message, MessageStore, NewMessage, Page } from './types';
+import type { AgentDatabase, AgentPreparedStatement } from './turso';
 
 type Row = Omit<Message, 'content' | 'mentions'> & { content: string; mentions?: string; request_hash?: string };
 // Bound serialized item content as well as item count. The API envelope and thread
@@ -25,13 +26,13 @@ function page(rows: Row[], cursor: number, limit: number): Page<Message> {
 export class IdempotencyConflict extends Error {}
 
 export class D1MessageStore implements MessageStore {
-  constructor(private db: D1Database) {}
+  constructor(private db: AgentDatabase) {}
 
   async put(m: NewMessage): Promise<{ message: Message; replayed: boolean }> {
     const existing = await this.db.prepare('SELECT * FROM messages WHERE sender_id = ? AND idempotency_key = ?')
       .bind(m.sender_id, m.idempotency_key).first<Row>();
     if (existing) return this.replay(existing, m);
-    const statements: D1PreparedStatement[] = [];
+    const statements: AgentPreparedStatement[] = [];
     if (m.new_thread) {
       statements.push(this.db.prepare(`INSERT ${m.new_thread.kind === 'direct' ? 'OR IGNORE ' : ''}INTO threads(id, title, created_by, kind) VALUES (?, ?, ?, ?)` )
         .bind(m.thread_id, m.new_thread.title, m.sender_id, m.new_thread.kind ?? 'group'));

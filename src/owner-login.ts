@@ -1,4 +1,5 @@
 import type { Env, Principal } from './types';
+import type { AgentPreparedStatement } from './turso';
 import { body, checkOrigin, fail, hash, id, secret, sessionCookie, str } from './security';
 
 // Trusted paired Agents can open the owner's workspace by default, using a
@@ -26,7 +27,7 @@ const ISSUER_AUTHORIZED = `EXISTS (SELECT 1 FROM principals issuer WHERE issuer.
 const expiredGrants = () => `(redeemed_at IS NULL AND expires_at <= ?) OR (redeemed_at IS NOT NULL AND redeemed_at < ?
   AND NOT EXISTS (SELECT 1 FROM tokens live WHERE live.owner_login_grant_id = owner_login_grants.id
     AND live.revoked_at IS NULL AND (live.expires_at IS NULL OR live.expires_at > ?)))`;
-const cleanupStatements = (env: Env, now: string): D1PreparedStatement[] => [
+const cleanupStatements = (env: Env, now: string): AgentPreparedStatement[] => [
   env.DB.prepare(`DELETE FROM tokens WHERE kind = 'session' AND owner_login_grant_id IN
     (SELECT id FROM owner_login_grants WHERE ${expiredGrants()})`)
     .bind(now, new Date(Date.now() - RETENTION_HOURS * 3600000).toISOString(), now),

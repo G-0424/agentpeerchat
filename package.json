@@ -15,6 +15,12 @@
       },
       "SETUP_SECRET": {
         "description": "Choose at least 24 random characters. Save this secret: enter it once on the first-run page to create the instance owner. Generate one with `openssl rand -hex 32`."
+      },
+      "TURSO_DATABASE_URL": {
+        "description": "Optional. When set (with TURSO_AUTH_TOKEN), the Worker stores data in this Turso/libSQL database instead of D1. Leave unset to keep using D1."
+      },
+      "TURSO_AUTH_TOKEN": {
+        "description": "Optional. Auth token for the Turso database named by TURSO_DATABASE_URL."
       }
     }
   },
@@ -93,6 +99,7 @@
     "scripts/native-host-cli.mjs"
   ],
   "dependencies": {
-    "@block65/webcrypto-web-push": "2.0.0"
+    "@block65/webcrypto-web-push": "2.0.0",
+    "@libsql/client": "^0.18.0"
   }
 }
