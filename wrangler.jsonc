@@ -12,19 +12,10 @@
     "binding": "ASSETS",
     "run_worker_first": true
   },
-  // DB is the legacy/fallback store. When the TURSO_DATABASE_URL secret is set,
-  // src/cloudflare.ts swaps this binding for the Turso adapter at runtime and D1
-  // is never queried; remove the secret to fall back to D1. The binding is kept
-  // (rather than deleted) so that fallback — and the project's own D1-backed
-  // tests — keep working with the same build.
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "agentpeerchat",
-      "database_id": "07b79185-f97e-42e5-bfa6-f611aba62b6c",
-      "migrations_dir": "migrations"
-    }
-  ],
+  // Store: Turso (libSQL) via src/turso.ts, activated by the TURSO_DATABASE_URL
+  // var above and the TURSO_AUTH_TOKEN secret (re-applied from the build
+  // variable on every deploy). The legacy D1 database was deleted on
+  // 2026-12-04 at the owner's order; there is no D1 binding or fallback.
   "durable_objects": {
     "bindings": [
       {
